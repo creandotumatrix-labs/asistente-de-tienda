@@ -9,7 +9,12 @@ use anyhow::{Context, Result};
 use clap::Parser;
 
 use asistente_de_tienda::agent::{Agent, TraceEntry, Turn};
-use asistente_de_tienda::{anthropic::Client, config::StoreConfig, model::Catalog, tools::AppState};
+use asistente_de_tienda::{
+    anthropic::{configured_model, Client},
+    config::StoreConfig,
+    model::Catalog,
+    tools::AppState,
+};
 
 #[derive(Parser, Debug)]
 #[command(
@@ -27,7 +32,7 @@ struct Args {
     /// Ruta a los pedidos (JSON).
     #[arg(long, default_value = "data/orders.json")]
     orders: PathBuf,
-    /// Modelo a usar (override). Precedencia: --model > ANTHROPIC_MODEL > config.
+    /// Modelo a usar (override). Tiene precedencia sobre el modelo del proveedor.
     #[arg(long)]
     model: Option<String>,
     /// Envía un solo mensaje y termina (modo no interactivo).
@@ -79,16 +84,14 @@ fn main() -> Result<()> {
     let model = args
         .model
         .clone()
-        .or_else(|| std::env::var("ANTHROPIC_MODEL").ok())
-        .unwrap_or_else(|| config.agente.modelo.clone());
+        .unwrap_or_else(|| configured_model(&config.agente.modelo));
     let max_tokens = config.agente.max_tokens;
     let agente_nombre = config.persona.nombre_agente.clone();
     let saludo = config.branding.saludo.clone();
     let despedida = config.branding.despedida.clone();
 
     let state = AppState::new(config, catalog);
-    let client = Client::from_env()
-        .context("No se pudo inicializar el cliente de Anthropic (revisa ANTHROPIC_API_KEY)")?;
+    let client = Client::from_env().context("No se pudo inicializar el proveedor del modelo")?;
     let mut agent = Agent::new(&state, client, model, max_tokens);
 
     if !args.no_banner {

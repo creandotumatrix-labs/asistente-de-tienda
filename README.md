@@ -26,7 +26,7 @@ Lo importante es el *grounding confiable*: si preguntas por algo que no está en
 ## Quickstart
 
 ```bash
-cp .env.example .env        # agrega tu ANTHROPIC_API_KEY
+cp .env.example .env        # agrega OPENROUTER_API_KEY o ANTHROPIC_API_KEY
 cargo run --bin tienda -- --debug
 ```
 
@@ -90,7 +90,7 @@ Cambia `config/store.toml` + `data/*.json` → nueva tienda en minutos.
 
 Los flujos desactivados en `[flujos]` nunca se anuncian al modelo **y** se rechazan en el dispatch (defensa en profundidad).
 
-Precedencia de modelo: `--model` › `ANTHROPIC_MODEL` › `[agente].modelo` (default `claude-sonnet-4-6`).
+`OPENROUTER_API_KEY` selecciona OpenRouter con `google/gemini-3.1-flash-lite` por defecto. Usa `OPENROUTER_MODEL` para elegir otro modelo compatible con herramientas. Si la clave está vacía o ausente, se usa `ANTHROPIC_API_KEY` con el modelo de `ANTHROPIC_MODEL` o de `[agente].modelo`. El argumento `--model` tiene precedencia en la CLI.
 
 ---
 

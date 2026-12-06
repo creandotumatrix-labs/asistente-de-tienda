@@ -22,7 +22,7 @@ use tiny_http::{Header, Method, Request, Response, Server};
 
 use asistente_de_tienda::{
     agent::Agent,
-    anthropic::Client,
+    anthropic::{configured_model, Client},
     config::StoreConfig,
     model::{Catalog, EstadoPedido, Order, OrderItem, Product, Variant},
     tools::{self, AppState},
@@ -33,7 +33,7 @@ fn main() {
 
     let config = StoreConfig::load(Path::new("config/store.toml"))
         .unwrap_or_else(|e| fatal(&format!("config: {e:#}")));
-    let model = std::env::var("ANTHROPIC_MODEL").unwrap_or_else(|_| config.agente.modelo.clone());
+    let model = configured_model(&config.agente.modelo);
     let max_tokens = config.agente.max_tokens;
 
     let mut db = connect_db();
@@ -680,7 +680,8 @@ fn handle_chat(
             return respond_json(
                 req,
                 503,
-                &json!({ "error": "ANTHROPIC_API_KEY no configurada en el servidor" }).to_string(),
+                &json!({ "error": "Falta OPENROUTER_API_KEY o ANTHROPIC_API_KEY en el servidor" })
+                    .to_string(),
             )
         }
     };
@@ -1003,7 +1004,7 @@ button.send:disabled{opacity:.5}
 <div class="feat"><span class="fi">🌎</span><div><b>Bilingüe siempre</b><span>Funciona en español e inglés; responde en el idioma en que escribes.</span></div></div>
 <div class="feat"><span class="fi">🛡️</span><div><b>Cero alucinaciones</b><span>Si algo no está en el catálogo, lo dice. Las reglas viven en el código.</span></div></div>
 </div>
-<div class="tech">Rust + Anthropic tool-use + Postgres · WhatsApp + web · es-MX / EN · un demo de Marcus Patman — AdventureWave Labs / CreandoTuMatrix.</div>
+<div class="tech">Rust + llamadas a herramientas + Postgres · WhatsApp + web · es-MX / EN · un demo de Marcus Patman — AdventureWave Labs / CreandoTuMatrix.</div>
 </div></section>
 <script>
 const I18N={
